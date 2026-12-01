@@ -1,15 +1,15 @@
-# Filament Croppie - Documentation
+# Filament Croppie
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/michaeld555/filament-croppie.svg?style=flat-square)](https://packagist.org/packages/michaeld555/filament-croppie)
 [![Total Downloads](https://img.shields.io/packagist/dt/michaeld555/filament-croppie.svg?style=flat-square)](https://packagist.org/packages/michaeld555/filament-croppie)
 
-This package provides an image cropping component for FilamentPHP, using the Croppie.js library. It allows users to interactively crop images before uploading, offering flexible configuration options to control the crop size, aspect ratio, and format.
+Crop a single image in a Filament form before uploading it. Use `Croppie` to store a file path or `SpatieMediaLibraryCroppie` to attach the crop to a model’s media collection. Both fields support HEIC and HEIF input.
 
 <img src="./art/filament-croppie.png" alt="filament croppie" width="1920" height="auto" class="filament-hidden" style="width: 100%;" />
 
 ## Compatibility
 
-The field supports Filament Forms 3.2+, 4.x and 5.x. Composer selects Livewire and Laravel versions compatible with your Filament release. The package allows PHP 8.1 for existing Filament 3 installations. Filament 4 and 5 require PHP 8.2 or newer. The integration suite covers all three Filament branches.
+The field supports Filament Forms 3.2+, 4.x and 5.x. Composer selects Livewire and Laravel versions compatible with your Filament release. The package allows PHP 8.1 for existing Filament 3 installations. Filament 4 and 5 require PHP 8.2 or newer. All three Filament branches have been tested with PHP 8.2 and Laravel 12, and with PHP 8.5 and Laravel 13.
 
 ## Installation
 
@@ -18,13 +18,13 @@ composer require michaeld555/filament-croppie
 php artisan filament:assets
 ```
 
-Run `php artisan filament:assets` after upgrades as well. The package includes the compiled cropper scripts and styles. To customize the defaults, publish the configuration file.
+Run `php artisan filament:assets` after upgrades as well. This publishes the bundled Croppie.js library, stylesheet, and on-demand HEIC decoder. To customize the defaults, publish the configuration file.
 
 ```bash
 php artisan vendor:publish --tag="filament-croppie-config"
 ```
 
-You can also run the install command to publish the config and translations
+The interactive installer can also publish the configuration and translations.
 
 ```bash
 php artisan filament-croppie:install
@@ -52,16 +52,15 @@ The configuration file `config/filament-croppie.php` contains the defaults under
 
 ## Usage
 
-To use the Croppie component in a Filament form, simply instantiate the `Michaeld555\FilamentCroppie\Components\Croppie` component:
+Add the field to your form schema. This example stores the image on the public disk and saves its path in the `avatar` attribute.
 
 ```php
 use Michaeld555\FilamentCroppie\Components\Croppie;
 
 Croppie::make('avatar')
-    ->label('Avatar') // Field label
-    ->disk('public') // Storage disk
-    ->directory('avatars') // Storage directory
-    // ... other configuration options
+    ->label('Avatar')
+    ->disk('public')
+    ->directory('avatars');
 ```
 
 ### Examples
@@ -73,8 +72,8 @@ Croppie::make('profile_picture')
     ->label('Profile Picture')
     ->disk('s3')
     ->directory('profile-images')
-    ->imageResizeTargetWidth(400)
-    ->imageResizeTargetHeight(400);
+    ->viewportWidth('400')
+    ->viewportHeight('400');
 ```
 
 #### Circular Crop (Avatar) with Larger Modal
@@ -82,6 +81,7 @@ Croppie::make('profile_picture')
 ```php
 Croppie::make('user_avatar')
     ->avatar()
+    ->forceCircleResult(true)
     ->modalSize('5xl')
     ->modalDescription('Please upload a square image for optimal results.');
 ```
@@ -93,13 +93,13 @@ Croppie::make('user_avatar')
 ```php
 Croppie::make('product_image')
     ->viewportType('square')
-    ->viewportHeight(250)
-    ->viewportWidth(250)
+    ->viewportHeight('250')
+    ->viewportWidth('250')
     ->enableZoom(false)
     ->imageFormat('webp');
 ```
 
-![Screenshot of basic croppie](./art/croppie-square.png)
+![Square crop viewport](./art/croppie-square.png)
 
 ### Croppie Component Methods
 
@@ -126,7 +126,9 @@ Croppie::make('product_image')
 
 ## Upload behavior
 
-Selecting an image opens the editor in the browser. Canceling preserves the current field value. Confirming sends the crop through Filament’s temporary upload, validation and storage flow. Existing records continue to use their stored path. HEIC and HEIF photos are decoded locally using a separate asset loaded on demand. Other input formats depend on browser support. Croppie exports PNG, JPEG and WebP.
+Selecting an image opens the crop editor. Inside a Filament create or edit modal, pressing Escape closes the crop editor and keeps the form open. Canceling a replacement preserves the existing image. Confirming sends the cropped file through Filament’s temporary upload and validation flow. Saving the form persists the result.
+
+HEIC and HEIF photos are decoded in the browser. The decoder loads when one of those files is selected. PNG is the default output format. Use `imageFormat('jpeg')` or `imageFormat('webp')` to change it. If you customize `acceptedFileTypes()`, include both the input types you want users to select and the output MIME type that Filament will validate.
 
 ### Spatie Media Library
 
@@ -157,5 +159,5 @@ Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed re
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+Filament Croppie uses the [MIT license](LICENSE.md). The bundled HEIC decoder uses [LGPL-3.0-or-later](resources/dist/heic-decoder.LICENSE).
 
