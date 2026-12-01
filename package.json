@@ -2,25 +2,15 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev:styles": "npx postcss resources/css/index.css -o resources/dist/filament-croppie.css --watch",
-        "dev:scripts": "node bin/build.js --dev",
-        "build:styles": "npx postcss resources/css/index.css -o resources/dist/filament-croppie.css && npm run purge",
-        "build:scripts": "node bin/build.js",
-        "purge": "filament-purge -i resources/dist/filament-croppie.css -o resources/dist/filament-croppie.css -v 3.x",
-        "dev": "npm-run-all --parallel dev:*",
-        "build": "npm-run-all build:*"
-    },
-    "devDependencies": {
-        "@awcodes/filament-plugin-purge": "^1.1.1",
-        "autoprefixer": "^10.4.14",
-        "cssnano": "^7.0.6",
-        "esbuild": "^0.19.2",
-        "npm-run-all": "^4.1.5",
-        "postcss": "^8.4.26",
-        "postcss-cli": "^11.0.1",
-        "prettier": "^2.7.1"
+        "dev": "node bin/build.js --dev",
+        "build": "node bin/build.js"
     },
     "dependencies": {
-        "fslightbox": "^3.4.1"
+        "croppie": "2.6.5",
+        "exif-js": "^2.3.0",
+        "heic-to": "^1.6.7"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.2"
     }
 }

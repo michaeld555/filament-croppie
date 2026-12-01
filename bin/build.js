@@ -1,50 +1,24 @@
-import esbuild from 'esbuild'
+import { copyFile, mkdir } from 'node:fs/promises'
+import { build, context } from 'esbuild'
 
-const isDev = process.argv.includes('--dev')
-
-async function compile(options) {
-    const context = await esbuild.context(options)
-
-    if (isDev) {
-        await context.watch()
-    } else {
-        await context.rebuild()
-        await context.dispose()
-    }
-}
-
-const defaultOptions = {
-    define: {
-        'process.env.NODE_ENV': isDev ? `'development'` : `'production'`,
+const watch = process.argv.includes('--dev')
+const options = {
+    entryPoints: {
+        'filament-croppie': 'resources/js/index.js',
     },
     bundle: true,
-    mainFields: ['module', 'main'],
-    platform: 'neutral',
-    sourcemap: isDev ? 'inline' : false,
-    sourcesContent: isDev,
-    treeShaking: true,
-    target: ['es2020'],
-    minify: !isDev,
-    plugins: [{
-        name: 'watchPlugin',
-        setup: function (build) {
-            build.onStart(() => {
-                console.log(`Build started at ${new Date(Date.now()).toLocaleTimeString()}: ${build.initialOptions.outfile}`)
-            })
-
-            build.onEnd((result) => {
-                if (result.errors.length > 0) {
-                    console.log(`Build failed at ${new Date(Date.now()).toLocaleTimeString()}: ${build.initialOptions.outfile}`, result.errors)
-                } else {
-                    console.log(`Build finished at ${new Date(Date.now()).toLocaleTimeString()}: ${build.initialOptions.outfile}`)
-                }
-            })
-        }
-    }],
+    outdir: 'resources/dist',
+    minify: !watch,
+    sourcemap: watch ? 'inline' : false,
+    target: 'es2020',
 }
 
-compile({
-    ...defaultOptions,
-    entryPoints: ['./resources/js/index.js'],
-    outfile: './resources/dist/filament-croppie.js',
-})
+await mkdir(options.outdir, { recursive: true })
+await copyFile('node_modules/heic-to/dist/csp/heic-to.min.js', options.outdir + '/heic-decoder.js')
+await copyFile('node_modules/heic-to/LICENSE', options.outdir + '/heic-decoder.LICENSE')
+
+if (watch) {
+    await (await context(options)).watch()
+} else {
+    await build(options)
+}

@@ -7,13 +7,18 @@ This package provides an image cropping component for FilamentPHP, using the Cro
 
 <img src="./art/filament-croppie.png" alt="filament croppie" width="1920" height="auto" class="filament-hidden" style="width: 100%;" />
 
+## Compatibility
+
+The field supports Filament Forms 3.2+, 4.x and 5.x. Composer selects Livewire and Laravel versions compatible with your Filament release. The package allows PHP 8.1 for existing Filament 3 installations. Filament 4 and 5 require PHP 8.2 or newer. The integration suite covers all three Filament branches.
+
 ## Installation
 
 ```bash
 composer require michaeld555/filament-croppie
+php artisan filament:assets
 ```
 
-After installation, you'll be prompted to publish the configuration file and translations. It's recommended to publish the configuration file to customize the default options.
+Run `php artisan filament:assets` after upgrades as well. The package includes the compiled cropper scripts and styles. To customize the defaults, publish the configuration file.
 
 ```bash
 php artisan vendor:publish --tag="filament-croppie-config"
@@ -27,7 +32,7 @@ php artisan filament-croppie:install
 
 ## Configuration
 
-The configuration file `config/filament-croppie.php` allows you to customize the behavior of the Croppie modal. The available options are:
+The configuration file `config/filament-croppie.php` contains the defaults under `modal-croppie`. Each field can override them.
 
 | Option             | Description                                                | Default Value |
 |-------------------|------------------------------------------------------------|-------------|
@@ -117,7 +122,29 @@ Croppie::make('product_image')
 * **`boundaryWidth(string | Closure | null $boundaryWidth)`**: Sets the boundary width.
 * **`imageFormat(string | Closure | null $imageFormat)`**: Sets the resulting image format (e.g., 'png', 'jpeg', 'webp').
 * **`imageSize(string | Closure | null $imageSize)`**: Sets the resulting image size (`'viewport'` or `'original'`).
-* **`imageName(string | Closure | null $imageName)`**:  Allows customizing the image name. By default, a UUID is used.
+* **`imageName(string | Closure | null $imageName)`**:  Sets the cropped upload’s base name. Filament generates a unique storage name by default. With `preserveFilenames()`, the stored file uses this base name or the original image name and the actual output extension.
+
+## Upload behavior
+
+Selecting an image opens the editor in the browser. Canceling preserves the current field value. Confirming sends the crop through Filament’s temporary upload, validation and storage flow. Existing records continue to use their stored path. HEIC and HEIF photos are decoded locally using a separate asset loaded on demand. Other input formats depend on browser support. Croppie exports PNG, JPEG and WebP.
+
+### Spatie Media Library
+
+Install `filament/spatie-laravel-media-library-plugin` for your Filament major and run the Spatie Media Library migrations. On a form bound to a model that implements `Spatie\MediaLibrary\HasMedia` and uses `InteractsWithMedia`, use the collection field:
+
+```php
+use Michaeld555\FilamentCroppie\Components\SpatieMediaLibraryCroppie;
+
+SpatieMediaLibraryCroppie::make('avatar')
+    ->collection('portraits')
+    ->viewportType('square');
+```
+
+The field saves the crop through the model’s media relationship and reloads it when the record is edited. It supports the official plugin’s collection and conversion options.
+
+## Development
+
+Run `composer install` and `composer test` for the integration tests. To rebuild the distributed browser assets, run `npm ci --include=dev` and `npm run build`.
 
 ## Changelog
 
